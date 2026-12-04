@@ -220,7 +220,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # LioraCrypt : fichiers bruts produits localement par fetch_crypto.py
-data/
+data/raw/
 
 # macOS
 .DS_Store
