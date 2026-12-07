@@ -232,3 +232,4 @@ logs/
 
 # Suivi de projet local (non partagé)
 ETAPES.md
+!.env.example
