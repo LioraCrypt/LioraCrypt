@@ -7,8 +7,10 @@ class Settings(BaseSettings):
 
     # BigQuery
     liora_gcp_project: str
-    bq_dataset: str = "marts"
+    bq_dataset: str = "dbt_dev_marts"
     bq_location: str = "EU"
 
+    # Data freshness
+    freshness_max_hours: int = 48
 
 settings = Settings()
