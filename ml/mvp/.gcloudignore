@@ -1,0 +1,10 @@
+.venv
+__pycache__
+.git
+.env
+demo
+tests
+sql
+artifacts/retrained.joblib
+.gcloudignore
+*.zip

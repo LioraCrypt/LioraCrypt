@@ -1,0 +1,28 @@
+Local tests; the intentional simulated storage failure produces a traceback. No real GCP call.
+
+test_api_bigquery_mock (test_mvp.MVPTests.test_api_bigquery_mock) ... Stockage indisponible
+Traceback (most recent call last):
+  File "/mnt/data/lioracrypt_mvp/main.py", line 39, in forecast
+    try: save_prediction(result); result['stored']=True
+         ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: test
+ok
+test_api_csv (test_mvp.MVPTests.test_api_csv) ... ok
+test_csv_demo (test_mvp.MVPTests.test_csv_demo) ... ok
+test_features_no_future (test_mvp.MVPTests.test_features_no_future) ... ok
+test_gap_rejected (test_mvp.MVPTests.test_gap_rejected) ... ok
+test_model_load_and_order (test_mvp.MVPTests.test_model_load_and_order) ... ok
+test_stale_rejected_in_production (test_mvp.MVPTests.test_stale_rejected_in_production) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.263s
+
+OK

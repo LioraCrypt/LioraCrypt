@@ -1,0 +1,103 @@
+{
+  "model_version": "btceur-852987a6a531",
+  "feature_version": "1",
+  "symbol": "BTCEUR",
+  "threshold": 0.01,
+  "features": [
+    "daily_return",
+    "ecart_ma_7j",
+    "ecart_ma_30j",
+    "amplitude_jour",
+    "volume_relatif_7j",
+    "volatility_30d_annualized",
+    "jour_semaine"
+  ],
+  "selection": {
+    "config": "G",
+    "history": "5 ans",
+    "model": "regularise_equilibre",
+    "accuracy": 0.44333333333333336,
+    "f1_macro": 0.4262798696964095,
+    "f1_signaux": 0.37986272217147365,
+    "accuracy_train": 0.6263848681743605,
+    "f1_signaux_std": 0.03274902914239109
+  },
+  "model_params": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 2,
+    "learning_rate": 0.05,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 60,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 40,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "historical_test": {
+    "accuracy": 0.44021739130434784,
+    "f1_macro": 0.4134817563388992,
+    "f1_signaux": 0.33537414965986395,
+    "report": {
+      "achat": {
+        "precision": 0.265625,
+        "recall": 0.4146341463414634,
+        "f1-score": 0.3238095238095238,
+        "support": 41.0
+      },
+      "conserver": {
+        "precision": 0.6438356164383562,
+        "recall": 0.5108695652173914,
+        "f1-score": 0.5696969696969697,
+        "support": 92.0
+      },
+      "vente": {
+        "precision": 0.3617021276595745,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.3469387755102041,
+        "support": 51.0
+      },
+      "accuracy": 0.44021739130434784,
+      "macro avg": {
+        "precision": 0.4237209146993102,
+        "recall": 0.41961234829739597,
+        "f1-score": 0.4134817563388992,
+        "support": 184.0
+      },
+      "weighted avg": {
+        "precision": 0.48136038164656014,
+        "recall": 0.44021739130434784,
+        "f1-score": 0.4531640719528918,
+        "support": 184.0
+      }
+    }
+  },
+  "baseline_test": {
+    "accuracy": 0.5,
+    "f1_macro": 0.2222222222222222,
+    "f1_signaux": 0.0
+  },
+  "train_start": "2021-12-02",
+  "train_end": "2026-12-01",
+  "last_label_date": "2026-12-02",
+  "train_rows": 1826,
+  "versions": {
+    "python": "3.13.5",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "joblib": "1.5.3"
+  }
+}

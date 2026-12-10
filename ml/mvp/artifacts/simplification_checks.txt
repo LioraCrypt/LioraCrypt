@@ -1,0 +1,10 @@
+10/12/2026 — contrôle de simplification local (Python 3.13.5).
+SHA-256 du model.joblib identique à la version Integration :
+63f7343854df134172b49ba200d86e3f993734fa9bb19efe3f7c9dd70a84fd4c
+Features et cibles strictement identiques sur 2526 bougies.
+Fenêtres 60 jours : signaux et probabilités identiques sur 2467 dates.
+Reconstruction de contrôle : 1826 observations, 2021-12-02 à 2026-12-01.
+Probabilités strictement identiques sur 2496 dates utilisables.
+Le fichier model.joblib original est conservé.
+10 tests automatisés locaux réussis. Les appels BigQuery sont simulés.
+GCP, SQL BigQuery, installation complète des dépendances et Docker non testés.
