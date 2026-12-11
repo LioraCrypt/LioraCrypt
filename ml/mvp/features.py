@@ -1,6 +1,11 @@
 """Les sept variables utilisées par le modèle, à l'entraînement et en production."""
+from typing import Literal, get_args
+
 import numpy as np
 import pandas as pd
+
+Symbol = Literal["BTCEUR", "BTCUSDT", "ETHEUR", "ETHUSDT", "SOLEUR", "SOLUSDT"]
+SYMBOLS = get_args(Symbol)
 
 FEATURES = [
     "daily_return",
@@ -16,11 +21,13 @@ RAW_COLUMNS = [*PRICES, "base_volume"]
 THRESHOLD = 0.01
 
 
-def prepare(raw):
-    # On ne travaille que sur le Bitcoin en euros.
-    df = raw.loc[raw["symbol"] == "BTCEUR", ["trade_date", *RAW_COLUMNS]].copy()
+def prepare(raw, symbol="BTCEUR"):
+    # Chaque paire est traitée séparément, sans mélanger les séries temporelles.
+    if symbol not in SYMBOLS:
+        raise ValueError(f"Paire non supportee : {symbol}")
+    df = raw.loc[raw["symbol"] == symbol, ["trade_date", *RAW_COLUMNS]].copy()
     if df.empty:
-        raise ValueError("Aucune bougie BTCEUR")
+        raise ValueError(f"Aucune bougie {symbol}")
 
     df["trade_date"] = pd.to_datetime(df["trade_date"], utc=True).dt.tz_localize(None).dt.normalize()
     df = df.set_index("trade_date").sort_index()

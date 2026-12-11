@@ -1,6 +1,8 @@
 """Toutes les interactions BigQuery sont ici."""
 import pandas as pd
 
+from features import SYMBOLS
+
 PROJECT = "lioracrypt"
 LOCATION = "EU"
 PREDICTIONS_TABLE = "lioracrypt.dbt_dev_marts.ml_predictions"
@@ -12,21 +14,26 @@ def get_client():
     return bigquery.Client(project=PROJECT, location=LOCATION)
 
 
-def get_market_data():
+def get_market_data(symbol="BTCEUR"):
+    if symbol not in SYMBOLS:
+        raise ValueError(f"Paire non supportee : {symbol}")
     from google.cloud import bigquery
 
     sql = """
         SELECT symbol, trade_date, open_price, high_price,
                low_price, close_price, base_volume
         FROM `lioracrypt.dbt_dev_marts.fct_daily_klines`
-        WHERE symbol = 'BTCEUR'
+        WHERE symbol = @symbol
           AND close_time <= CURRENT_TIMESTAMP()
           AND trade_date >= DATE_SUB(CURRENT_DATE('UTC'), INTERVAL 60 DAY)
           AND trade_date < CURRENT_DATE('UTC')
         ORDER BY trade_date
     """
     # Garde-fou : refuser une requête qui facturerait plus de 1 GB de lecture.
-    config = bigquery.QueryJobConfig(maximum_bytes_billed=1_000_000_000)
+    config = bigquery.QueryJobConfig(
+        maximum_bytes_billed=1_000_000_000,
+        query_parameters=[bigquery.ScalarQueryParameter("symbol", "STRING", symbol)],
+    )
     with get_client() as client:
         rows = client.query(sql, job_config=config).result(timeout=40)
         return pd.DataFrame([dict(row) for row in rows], columns=[field.name for field in rows.schema])

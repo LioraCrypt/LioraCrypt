@@ -6,3 +6,7 @@ demo
 tests
 sql
 artifacts/retrained.joblib
+
+data
+audit
+artifacts/retrained.*

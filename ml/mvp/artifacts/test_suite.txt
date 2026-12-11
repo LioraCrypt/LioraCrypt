@@ -1,0 +1,18 @@
+test_api_all_pairs_and_metadata (test_mvp.MVPTests.test_api_all_pairs_and_metadata) ... ok
+test_api_bigquery_selection_and_errors (test_mvp.MVPTests.test_api_bigquery_selection_and_errors) ... ok
+test_bigquery_parameterized_query (test_mvp.MVPTests.test_bigquery_parameterized_query) ... ok
+test_demo_after_training (test_mvp.MVPTests.test_demo_after_training) ... ok
+test_feature_order_no_future_and_target (test_mvp.MVPTests.test_feature_order_no_future_and_target) ... ok
+test_gap_duplicate_or_invalid_price (test_mvp.MVPTests.test_gap_duplicate_or_invalid_price) ... ok
+test_minimum_history_and_unknown_pair (test_mvp.MVPTests.test_minimum_history_and_unknown_pair) ... ok
+test_pair_isolation_and_selected_model (test_mvp.MVPTests.test_pair_isolation_and_selected_model) ... ok
+test_short_window (test_mvp.MVPTests.test_short_window) ... ok
+test_stale_rejected_for_all (test_mvp.MVPTests.test_stale_rejected_for_all) ... ok
+test_storage_optional (test_mvp.MVPTests.test_storage_optional) ... ok
+test_storage_row_mapping (test_mvp.MVPTests.test_storage_row_mapping) ... ok
+test_training_windows_and_selection (test_mvp.MVPTests.test_training_windows_and_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.479s
+
+OK

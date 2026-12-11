@@ -8,3 +8,7 @@ sql
 artifacts/retrained.joblib
 .gcloudignore
 *.zip
+
+data
+audit
+artifacts/retrained.*
