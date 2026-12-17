@@ -8,3 +8,10 @@ sources:
     tables:
       - name: gcp_billing_export_v1
         identifier: gcp_billing_export_v1_0197FA_B0268C_32E873
+
+  - name: billing_alerts
+    description: "Notifications du budget Cloud Billing, publiées sur le sujet Pub/Sub Liora-budget-alerts et écrites par un abonnement BigQuery (table créée à la main, hors dbt). Le message du budget est stocké tel quel dans la colonne data (JSON)."
+    database: lioracrypt
+    schema: billing_alerts
+    tables:
+      - name: billing_alerts

@@ -41,6 +41,16 @@ models:
       - name: row_count
         data_tests: [not_null]
 
+  - name: mon_budget_alerts
+    description: "Notifications du budget Cloud Billing (Pub/Sub vers BigQuery), dépliées. Coût cumulé du mois d'après le budget, seuil franchi si présent. Messages de test exclus."
+    columns:
+      - name: message_id
+        data_tests: [unique, not_null]
+      - name: publish_time
+        data_tests: [not_null]
+      - name: cost_amount
+        data_tests: [not_null]
+
   - name: mon_billing_by_sku
     description: "Coût GCP par jour, service et SKU (export de facturation), filtré sur le projet Liora. Vue sur la table d'export."
     columns:
