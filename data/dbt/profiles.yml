@@ -8,3 +8,4 @@ lioracrypt:
       dataset: dbt_dev
       location: EU
       threads: 2
+      maximum_bytes_billed: 1000000000  # garde-fou : 1 Go par requête (données ~10 Mo)

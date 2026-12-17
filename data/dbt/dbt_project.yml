@@ -18,6 +18,9 @@ models:
     marts:
       +materialized: table
       +schema: marts
+    monitoring:
+      +materialized: view
+      +schema: monitoring
 
 seeds:
   lioracrypt:

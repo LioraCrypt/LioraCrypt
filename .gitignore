@@ -231,3 +231,6 @@ logs/
 
 # Suivi de projet local (non partagé)
 ETAPES.md
+
+# dbt : identifiant local généré par dbt
+.user.yml

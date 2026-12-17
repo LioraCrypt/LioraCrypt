@@ -1,0 +1,73 @@
+---
+title: Liora project - architecture et rôle de chaque outil
+---
+flowchart TB
+
+  subgraph A["A - CONSTRUIRE ET DÉPLOYER (une fois, puis à chaque changement de code)"]
+    direction LR
+    P1["1 - POSTE LOCAL<br/>Rôle : écrire et tester le code<br/>Python, dbt, Docker, gcloud"]
+    P2["2 - GITHUB<br/>Rôle : versionner le code<br/>branches, pull requests, develop"]
+    P3["3 - BUILD DES IMAGES<br/>Rôle : fabriquer les images Docker<br/>Cloud Build ou GitHub Actions - à décider"]
+    P4["4 - ARTIFACT REGISTRY<br/>Rôle : ranger les images<br/>image pipeline + image API"]
+    P1 --> P2
+    P2 --> P3
+    P3 --> P4
+  end
+
+  subgraph X["SERVICES EXTERNES"]
+    direction LR
+    BIN["API BINANCE<br/>Rôle : fournir les prix<br/>6 paires, bougies journalières"]
+    LLM["API DU LLM - choix ouvert<br/>Rôle : rédiger l'explication<br/>appelée à l'étape 12"]
+  end
+
+  subgraph B["B - AUTOMATISER (chaque jour, sans intervention)"]
+    direction LR
+    S5["5 - CLOUD SCHEDULER<br/>Rôle : déclencher à heure fixe<br/>1 fois par jour"]
+    S6["6 - CLOUD WORKFLOWS<br/>Rôle : chef d'orchestre<br/>ordre, attente, erreurs, retries"]
+    J7["7 - JOB INGESTION<br/>Cloud Run Job<br/>Rôle : récupérer et charger"]
+    J9["9 - JOB DBT<br/>Cloud Run Job<br/>Rôle : nettoyer et calculer en SQL"]
+    J11["11 - JOB ML ET LLM<br/>Cloud Run Job<br/>Rôle : analyser et expliquer"]
+    S5 --> S6
+    S6 --> J7
+    J7 --> J9
+    J9 --> J11
+  end
+
+  subgraph C["C - STOCKER LES DONNÉES (BigQuery, région EU)"]
+    direction LR
+    D8[("8 - RAW<br/>Rôle : garder la réponse Binance intacte<br/>ajout seul")]
+    D10[("10 - STAGING puis MART<br/>Rôle : données propres puis résultats<br/>dédoublonné, métriques, insights")]
+    D13[("13 - OPS<br/>Rôle : journal d'exécution<br/>qui a tourné, quand, résultat")]
+    D8 --> D10
+  end
+
+  subgraph D["D - SERVIR ET AFFICHER (à la demande)"]
+    direction LR
+    A14["14 - API REST FASTAPI<br/>Cloud Run service<br/>Rôle : exposer les endpoints<br/>/pairs /overview /history /correlations /insight"]
+    U15["15 - ANDROID ET DASHBOARD WEB<br/>Rôle : afficher à l'utilisateur<br/>cartes, courbes, heatmap, jauge de risque"]
+    A14 --> U15
+  end
+
+  subgraph T["TRANSVERSE - s'applique à tout"]
+    direction LR
+    T1["CLOUD BILLING<br/>Rôle : plafonner les coûts<br/>alerte budget, quota, maximum_bytes_billed"]
+    T2["IAM - COMPTES DE SERVICE<br/>Rôle : donner les droits minimum<br/>un compte par rôle, sans clé exportée"]
+    T3["SECRET MANAGER<br/>Rôle : garder les clés<br/>clé du LLM, clé de l'API"]
+    T4["13 - LOGGING ET MONITORING<br/>Rôle : surveiller et alerter<br/>alerte si un job ou le workflow échoue"]
+  end
+
+  A -->|"4 - les jobs et l'API démarrent à partir des images"| B
+  X -->|"7 appel Binance, 11 appel LLM"| B
+  B -->|"8, 10, 13 - écrivent dans BigQuery"| C
+  C -->|"14 - l'API lit le MART"| D
+
+  classDef gcp fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a
+  classDef ext fill:#f1f3f4,stroke:#80868b,color:#1a1a1a
+  classDef data fill:#e6f4ea,stroke:#34a853,color:#1a1a1a
+  classDef dev fill:#fef7e0,stroke:#f9ab00,color:#1a1a1a
+  classDef trans fill:#fce8e6,stroke:#ea4335,color:#1a1a1a
+  class P1,P2,P3 dev
+  class P4,S5,S6,J7,J9,J11,A14 gcp
+  class BIN,LLM,U15 ext
+  class D8,D10,D13 data
+  class T1,T2,T3,T4 trans

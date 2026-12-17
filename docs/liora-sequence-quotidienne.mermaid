@@ -1,0 +1,25 @@
+---
+title: Liora project - le pipeline quotidien en 9 étapes
+---
+sequenceDiagram
+  autonumber
+  participant SCH as Cloud Scheduler
+  participant WF as Cloud Workflows
+  participant JOB as Cloud Run (les jobs)
+  participant REG as Artifact Registry
+  participant BIN as API Binance
+  participant BQ as BigQuery
+
+  Note over SCH,BQ: Chaque jour, après la clôture de la bougie (00:00 UTC), sans intervention
+
+  SCH->>WF: déclenche l'exécution du pipeline
+  WF->>JOB: lance le Job 1 : ingestion
+  JOB->>REG: récupère l'image Docker du pipeline
+  JOB->>BIN: demande les bougies des 6 paires et reçoit le JSON
+  JOB->>BQ: charge la réponse intacte dans RAW
+  WF->>JOB: lance le Job 2 : dbt
+  JOB->>BQ: dbt construit STAGING : dédoublonné, typé, bougies clôturées
+  JOB->>BQ: dbt construit MART : métriques, corrélations, dates de fraîcheur
+  WF->>JOB: lance le Job 3 : ML puis LLM, les insights sont écrits dans le MART
+
+  Note over SCH,BQ: Si un job échoue : retries limités, arrêt si tout échoue, alerte et journal

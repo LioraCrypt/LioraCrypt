@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: mon_freshness_by_pair
+    description: "Fraîcheur par paire (dernière bougie clôturée, dernier chargement RAW), recalculée à chaque lecture. Seuil provisoire freshness_max_hours."
+    columns:
+      - name: symbol
+        data_tests: [unique, not_null]
+      - name: is_fresh
+        data_tests: [not_null]
+
+  - name: mon_row_counts
+    description: "Nombre de lignes par table et par paire (symbol = 'ALL' pour le total d'une table), via COUNT(*)."
+    columns:
+      - name: table_name
+        data_tests: [not_null]
+      - name: symbol
+        data_tests: [not_null]
+      - name: row_count
+        data_tests: [not_null]
+
+  - name: mon_gaps_by_pair
+    description: "Jours manquants par paire entre la première et la dernière bougie du mart."
+    columns:
+      - name: symbol
+        data_tests: [unique, not_null]
+
+  - name: mon_daily_pair_health
+    description: "Historique quotidien (fraîcheur + jours manquants par paire). Incrémental."
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: symbol
+        data_tests: [not_null]
+
+  - name: mon_daily_row_counts
+    description: "Historique quotidien du nombre de lignes par table. Incrémental."
+    columns:
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: row_count
+        data_tests: [not_null]
+
+  - name: mon_billing_by_sku
+    description: "Coût GCP par jour, service et SKU (export de facturation), filtré sur le projet Liora. Vue sur la table d'export."
+    columns:
+      - name: usage_date
+        data_tests: [not_null]
+      - name: net_cost
+        data_tests: [not_null]

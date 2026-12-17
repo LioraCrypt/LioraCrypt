@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: billing_export
+    description: "Export Cloud Billing vers BigQuery (coût d'utilisation standard), activé le 2026-12. Alimenté par Google à intervalles réguliers, sans garantie de délai."
+    database: lioracrypt
+    schema: billing_export
+    tables:
+      - name: gcp_billing_export_v1
+        identifier: gcp_billing_export_v1_0197FA_B0268C_32E873

@@ -1,0 +1,68 @@
+---
+title: Liora project - cartographie de la stack technique (étapes numérotées)
+---
+flowchart TB
+
+  subgraph DEV["PHASE 1 - DÉVELOPPEMENT ET DÉPLOIEMENT (une fois, puis à chaque changement)"]
+    D1["ÉTAPE 1 - Poste local<br/>Python, dbt-bigquery, Docker, gcloud<br/>Claude Code et agents (CLAUDE.md, ETAPES.md locaux)"]
+    D2["ÉTAPE 2 - GitHub, organisation LioraCrypt<br/>branches feature, pull request vers develop"]
+    D3["ÉTAPE 3 - Construction des images Docker<br/>Cloud Build ou GitHub Actions - à décider"]
+    D4["ÉTAPE 4 - Artifact Registry<br/>image pipeline + image API"]
+    D1 --> D2
+    D2 --> D3
+    D3 --> D4
+  end
+
+  subgraph RUN["PHASE 2 - EXÉCUTION QUOTIDIENNE (automatique)"]
+    S5{{"ÉTAPE 5 - Cloud Scheduler<br/>1 déclenchement par jour, après 00:00 UTC"}}
+    S6["ÉTAPE 6 - Cloud Workflows<br/>orchestrateur : ordre, attente, erreurs, retries<br/>proposition à valider"]
+    SRC["SOURCE EXTERNE - API publique Binance<br/>klines journalières, 6 paires, sans clé"]
+    J1["ÉTAPE 7 - Cloud Run Job 1<br/>ingestion et chargement : fetch_crypto.py, load_raw.py<br/>Python, requests, google-cloud-bigquery"]
+    J2["ÉTAPE 9 - Cloud Run Job 2<br/>dbt run : staging puis mart, puis dbt test<br/>SQL seulement, pas de Spark"]
+    J3["ÉTAPE 11 - Cloud Run Job 3<br/>ML statistique : volatilité, régime<br/>puis appel du LLM"]
+    LLM["ÉTAPE 12 - API du LLM<br/>choix ouvert, pas forcément Gemini<br/>appel isolé, texte de secours"]
+    S5 --> S6
+  end
+
+  subgraph BQ["BIGQUERY - projet Google Cloud dédié, région EU"]
+    B1[("ÉTAPE 8 - RAW : raw.klines_raw<br/>réponse Binance intacte, ajout seul")]
+    B2[("ÉTAPE 10 - STAGING puis MART<br/>stg_binance__klines : dédoublonné, typé, clôturé<br/>mart : métriques, corrélations, insights, fraîcheur")]
+    B3[("ÉTAPE 13 - OPS : pipeline_runs<br/>journal d'exécution")]
+  end
+
+  subgraph MON["ÉTAPE 13 - SUIVI ET ALERTES"]
+    M1["Cloud Logging et Cloud Monitoring<br/>alerte si le workflow ou un job échoue"]
+  end
+
+  subgraph SERVE["PHASE 3 - CONSULTATION (à la demande)"]
+    A14["ÉTAPE 14 - API REST FastAPI, Cloud Run service<br/>/pairs, /overview, /pairs/[symbol]/history<br/>/correlations, /pairs/[symbol]/insight<br/>liste blanche, requêtes paramétrées, clé API, cache<br/>donnée périmée : indisponible"]
+    U15["ÉTAPE 15 - Application Android, Kotlin et Retrofit<br/>et dashboard web, hébergement à décider<br/>cartes, courbes, base 100, heatmap, jauge de risque"]
+    A14 --> U15
+  end
+
+  subgraph TRANS["TRANSVERSE - sans numéro, s'applique à tout"]
+    T1["Cloud Billing et garde-fous coût<br/>alerte de budget, quota de requêtes par jour<br/>maximum_bytes_billed"]
+    T2["IAM : comptes de service dédiés, sans clé exportée<br/>un par rôle : pipeline, API, workflow, déploiement"]
+    T3["Secret Manager<br/>clé du LLM, clé API"]
+  end
+
+  D4 -->|4 déploie les images| RUN
+  S6 -->|6 lance et attend| J1
+  SRC -->|7 klines| J1
+  J1 -->|8 charge par lot| B1
+  S6 -->|9 lance et attend| J2
+  B1 -->|lit| J2
+  J2 -->|10 écrit staging et mart| B2
+  S6 -->|11 lance et attend| J3
+  B2 -->|lit le mart| J3
+  J3 -->|12 appelle| LLM
+  J3 -->|écrit les insights| B2
+  J1 -.->|13 journal| B3
+  J2 -.->|13 journal| B3
+  J3 -.->|13 journal| B3
+  S6 -.->|13 logs| M1
+  B2 -->|14 lecture du mart| A14
+  T3 -.-> J3
+  T3 -.-> A14
+  T1 ~~~ T2
+  T2 ~~~ T3

@@ -1,0 +1,66 @@
+---
+title: Liora project - orchestration Cloud Workflows + API REST (proposition)
+---
+flowchart TB
+
+  SCHED{{"CLOUD SCHEDULER<br/>1 déclenchement par jour<br/>peu après la clôture de la bougie, 00:00 UTC"}}
+
+  subgraph WF["CLOUD WORKFLOWS - orchestrateur, 1 exécution par jour"]
+    W1["Étape 1 - ingestion et chargement RAW<br/>attend la fin du job"]
+    W2["Étape 2 - dbt : staging, mart, tests<br/>attend la fin du job"]
+    W3["Étape 3 - ML puis LLM<br/>seulement pour les paires à jour"]
+    W4["Gestion d'erreurs<br/>retries limités, pas de retry sur 400 ou 418<br/>arrêt avant dbt si toutes les paires échouent"]
+    W1 --> W2
+    W2 --> W3
+    W3 --> W4
+  end
+
+  SRC["API publique BINANCE<br/>klines journalières, sans clé<br/>BTC, ETH, SOL en USDT et EUR - 6 paires"]
+
+  subgraph JOBS["CLOUD RUN JOBS - une image Docker, compte de service dédié"]
+    J1["Job ingestion<br/>fetch_crypto.py puis load_raw.py"]
+    J2["Job dbt<br/>dbt run puis dbt test"]
+    J3["Job ML et LLM<br/>volatilité, régime, texte pédagogique"]
+  end
+
+  subgraph BQ["BIGQUERY - région EU, SQL seulement, pas de Spark"]
+    B1[("RAW - raw.klines_raw<br/>réponse Binance intacte, ajout seul<br/>run_id, loaded_at")]
+    B2[("STAGING - stg_binance__klines<br/>dédoublonné, typé, bougies clôturées")]
+    B3[("MART<br/>métriques, corrélations sur rendements, insights<br/>date de dernière bougie et de chargement par paire")]
+    B4[("OPS - pipeline_runs<br/>journal : étape, statut, heures, erreur")]
+    B1 --> B2
+    B2 --> B3
+  end
+
+  subgraph EXT["LLM - choix ouvert, pas forcément Gemini"]
+    L1["Appel isolé derrière une seule fonction<br/>clé dans Secret Manager<br/>texte de secours si échec"]
+  end
+
+  subgraph API["API REST FASTAPI - Cloud Run service, cache quotidien"]
+    A1["GET /pairs"]
+    A2["GET /overview"]
+    A3["GET /pairs/[symbol]/history"]
+    A4["GET /correlations"]
+    A5["GET /pairs/[symbol]/insight"]
+    A6["Règles : liste blanche des symboles, requêtes paramétrées, clé API<br/>donnée périmée : statut indisponible, rien n'est affiché pour la paire"]
+  end
+
+  subgraph UI["AFFICHAGE"]
+    U1["Application Android<br/>Kotlin, Retrofit"]
+    U2["Dashboard web<br/>cartes, courbes, base 100, heatmap, jauge de risque"]
+  end
+
+  subgraph MON["SUIVI, ALERTES ET PLAFONDS"]
+    M1["Cloud Logging et Monitoring<br/>alerte si le workflow ou un job échoue"]
+    M2["Garde-fous coût<br/>maximum_bytes_billed, quota de requêtes par jour<br/>alerte de budget : elle prévient, elle ne bloque pas"]
+  end
+
+  SCHED -->|appelle l'API Workflows| WF
+  WF -->|lance et attend chaque job| JOBS
+  SRC --> JOBS
+  JOBS -->|écrit RAW, STAGING, MART, OPS| BQ
+  JOBS -.->|appel du modèle| EXT
+  BQ -->|lecture du MART| API
+  API -->|JSON| UI
+  WF -.-> MON
+  API -.-> MON
